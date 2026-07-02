@@ -1,0 +1,7 @@
+﻿{
+  "defaultMode": "current-state",
+  "defaultBudget": "128k",
+  "includeExtensions": [],
+  "excludePatterns": [],
+  "excludeSensitiveFiles": true
+}
