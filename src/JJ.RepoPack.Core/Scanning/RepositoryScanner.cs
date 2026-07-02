@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using JJ.RepoPack.Core.Models;
 using JJ.RepoPack.Core.Security;
 using JJ.RepoPack.Core.Tokenization;
+using JJ.RepoPack.Core.Analysis;
 
 namespace JJ.RepoPack.Core.Scanning;
 
@@ -124,6 +125,11 @@ public class RepositoryScanner
                     EstimatedTokens = TokenEstimator.EstimateTokens(content)
                 };
 
+                fileObj.Role = FileRoleClassifier.ClassifyRole(fileObj);
+                fileObj.ImportanceScore = ImportanceScorer.ScoreFile(fileObj);
+                fileObj.Endpoints = ApiRouteExtractor.ExtractEndpoints(fileObj);
+                fileObj.Symbols = SymbolExtractor.ExtractSymbols(fileObj);
+
                 return fileObj;
             }
             catch
@@ -149,6 +155,10 @@ public class RepositoryScanner
         info.EstimatedTokens = info.Files.Sum(f => f.EstimatedTokens);
         info.FilesByType = filesByType;
         info.ExcludedSensitiveFiles = sensitiveExcluded.OrderBy(p => p).ToList();
+
+        info.DetectedTechnologies = FrameworkDetector.DetectTechnologies(root, info.Files);
+        info.ApiEndpoints = info.Files.SelectMany(f => f.Endpoints).ToList();
+        info.EntryPoints = info.Files.Where(f => f.IsEntryPoint).Select(f => f.RelativePath).ToList();
 
         return info;
     }
