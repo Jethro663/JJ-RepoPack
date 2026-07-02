@@ -9,6 +9,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "JJ.RepoPack.Tests", "JJ.Rep
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "JJ.RepoPack.Cli", "JJ.RepoPack.Cli\JJ.RepoPack.Cli.csproj", "{A6C14E59-ECA7-4760-B3D8-DB661A1848B9}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "JJ.RepoPack.Gui", "JJ.RepoPack.Gui\JJ.RepoPack.Gui.csproj", "{D52D3069-A3EA-43F8-A9A5-EDA558FE9E12}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -30,5 +32,9 @@ Global
 		{A6C14E59-ECA7-4760-B3D8-DB661A1848B9}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{A6C14E59-ECA7-4760-B3D8-DB661A1848B9}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{A6C14E59-ECA7-4760-B3D8-DB661A1848B9}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D52D3069-A3EA-43F8-A9A5-EDA558FE9E12}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D52D3069-A3EA-43F8-A9A5-EDA558FE9E12}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D52D3069-A3EA-43F8-A9A5-EDA558FE9E12}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D52D3069-A3EA-43F8-A9A5-EDA558FE9E12}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal
