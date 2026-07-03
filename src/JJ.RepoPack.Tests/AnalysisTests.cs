@@ -18,7 +18,7 @@ public class AnalysisTests
 
         Assert.Equal("Documentation", FileRoleClassifier.ClassifyRole(f1));
         Assert.Equal("Entry Point", FileRoleClassifier.ClassifyRole(f2));
-        Assert.True(f2.IsEntryPoint);
+        // IsEntryPoint is now set by RepositoryScanner based on role, not as a classifier side effect
         Assert.Equal("Controller/Handler", FileRoleClassifier.ClassifyRole(f3));
         Assert.Equal("Model/Schema", FileRoleClassifier.ClassifyRole(f4));
     }

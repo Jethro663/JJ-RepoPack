@@ -2,16 +2,18 @@ using System;
 using System.Net.Http;
 using System.Text;
 using System.Text.Json;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace JJ.RepoPack.Core.AI;
 
-public class OllamaProvider : ILocalModelProvider
+public class OllamaProvider : ILocalModelProvider, IDisposable
 {
     private readonly HttpClient _httpClient;
     private readonly string _modelName;
     private readonly string _baseUrl;
     private bool? _isAvailableCache;
+    private bool _disposed;
 
     public string ProviderName => $"Ollama ({_modelName})";
 
@@ -20,18 +22,26 @@ public class OllamaProvider : ILocalModelProvider
         get
         {
             if (_isAvailableCache.HasValue) return _isAvailableCache.Value;
-            try
-            {
-                using var cts = new System.Threading.CancellationTokenSource(TimeSpan.FromMilliseconds(500));
-                var response = _httpClient.GetAsync($"{_baseUrl}/api/tags", cts.Token).GetAwaiter().GetResult();
-                _isAvailableCache = response.IsSuccessStatusCode;
-            }
-            catch
-            {
-                _isAvailableCache = false;
-            }
-            return _isAvailableCache.Value;
+            // Use cached result only; call CheckAvailabilityAsync to populate
+            return false;
         }
+    }
+
+    public async Task<bool> CheckAvailabilityAsync(CancellationToken cancellationToken = default)
+    {
+        if (_isAvailableCache.HasValue) return _isAvailableCache.Value;
+        try
+        {
+            using var cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            cts.CancelAfter(TimeSpan.FromMilliseconds(500));
+            var response = await _httpClient.GetAsync($"{_baseUrl}/api/tags", cts.Token);
+            _isAvailableCache = response.IsSuccessStatusCode;
+        }
+        catch
+        {
+            _isAvailableCache = false;
+        }
+        return _isAvailableCache.Value;
     }
 
     public OllamaProvider(string baseUrl = "http://localhost:11434", string modelName = "llama3")
@@ -43,7 +53,7 @@ public class OllamaProvider : ILocalModelProvider
 
     public async Task<string> GenerateInsightAsync(string prompt, string context)
     {
-        if (!IsAvailable)
+        if (!await CheckAvailabilityAsync())
         {
             return GenerateDeterministicFallback(prompt, context);
         }
@@ -95,5 +105,14 @@ public class OllamaProvider : ILocalModelProvider
         sb.AppendLine("- **Primary Recommendation:** Ensure all excluded secrets are verified and use `jjx export --mode bug-report` when attaching logs to external LLMs.");
         sb.AppendLine();
         return sb.ToString();
+    }
+
+    public void Dispose()
+    {
+        if (!_disposed)
+        {
+            _httpClient.Dispose();
+            _disposed = true;
+        }
     }
 }

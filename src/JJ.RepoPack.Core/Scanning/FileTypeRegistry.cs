@@ -10,7 +10,7 @@ public static class FileTypeRegistry
     {
         { "Source Code", new[] { ".c", ".h", ".cpp", ".hpp", ".cc", ".cxx", ".cs", ".java", ".kt", ".kts", ".go", ".rs", ".py", ".rb", ".php", ".swift", ".scala" } },
         { "Web Frontend", new[] { ".js", ".jsx", ".ts", ".tsx", ".html", ".css", ".scss", ".sass", ".vue", ".svelte", ".astro" } },
-        { "Config", new[] { ".json", ".yaml", ".yml", ".toml", ".ini", ".editorconfig", ".env.example", ".xml" } },
+        { "Config", new[] { ".json", ".yaml", ".yml", ".toml", ".ini", ".editorconfig", ".env", ".env.example", ".env.local", ".xml", ".gitignore", ".jjignore", ".dockerignore", ".npmignore", ".gitattributes" } },
         { "Docs", new[] { ".md", ".txt", ".rst", ".adoc" } },
         { "Build & Package", new[] { "Dockerfile", "docker-compose.yml", "Makefile", "CMakeLists.txt", "package.json", "tsconfig.json", "requirements.txt", "pyproject.toml", "Cargo.toml", "go.mod", "go.sum", "pom.xml", "build.gradle", "settings.gradle" } }
     };
@@ -50,7 +50,10 @@ public static class FileTypeRegistry
         if (string.IsNullOrEmpty(ext))
         {
             var name = System.IO.Path.GetFileName(fileName);
-            return Groups["Build & Package"].Contains(name, StringComparer.OrdinalIgnoreCase);
+            return name.StartsWith("README", StringComparison.OrdinalIgnoreCase) ||
+                   name.StartsWith("LICENSE", StringComparison.OrdinalIgnoreCase) ||
+                   name.StartsWith("CONTRIBUTING", StringComparison.OrdinalIgnoreCase) ||
+                   Groups["Build & Package"].Contains(name, StringComparer.OrdinalIgnoreCase);
         }
         return GetAllSupportedExtensions().Contains(ext);
     }

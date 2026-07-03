@@ -17,3 +17,14 @@ packages/
 # OS
 .DS_Store
 Thumbs.db
+
+# Build & Releases
+dist/
+*.tar.gz
+*.zip
+sec-report.md
+
+# Generated JJ RepoPack exports
+CURRENT_REPO_STATE.md
+BUG_REPORT.md
+remediation_plan.md

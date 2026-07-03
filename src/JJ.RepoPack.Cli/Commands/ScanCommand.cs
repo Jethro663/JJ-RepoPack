@@ -14,18 +14,15 @@ public static class ScanCommand
     public static Command GetCommand()
     {
         var dirArg = new Argument<string>("directory", () => ".", "Target directory to scan");
-        var noJjignoreOpt = new Option<bool>("--no-jjignore", "Ignore .jjignore file rules");
-        var noGitignoreOpt = new Option<bool>("--no-gitignore", "Ignore .gitignore file rules");
         var includeOpt = new Option<string[]>("--include", "File extensions to include (e.g. .cs .ts)");
 
         var cmd = new Command("scan", "Scan a repository and display structure, stack, and token statistics");
         cmd.AddArgument(dirArg);
-        cmd.AddOption(noJjignoreOpt);
-        cmd.AddOption(noGitignoreOpt);
-        cmd.AddOption(includeOpt);
+        CliOptions.AddAllOptions(cmd, null, includeOpt);
 
-        cmd.SetHandler(async (string dir, bool noJjignore, bool noGitignore, string[] include) =>
+        cmd.SetHandler(async (System.CommandLine.Invocation.InvocationContext ctx) =>
         {
+            var dir = ctx.ParseResult.GetValueForArgument(dirArg);
             var targetDir = Path.GetFullPath(dir);
             if (!Directory.Exists(targetDir))
             {
@@ -33,16 +30,12 @@ public static class ScanCommand
                 return;
             }
 
-            var options = new ScanOptions
-            {
-                RootPath = targetDir,
-                RespectJjignore = !noJjignore,
-                RespectGitignore = !noGitignore
-            };
+            var (options, _) = await CliOptions.BuildOptionsAsync(ctx, targetDir);
 
-            if (include != null && include.Length > 0)
+            var incs = ctx.ParseResult.GetValueForOption(includeOpt);
+            if (incs != null && incs.Length > 0)
             {
-                foreach (var inc in include) options.IncludeExtensions.Add(inc);
+                foreach (var inc in incs) options.IncludeExtensions.Add(inc);
             }
 
             var scanner = new RepositoryScanner(options);
@@ -101,7 +94,7 @@ public static class ScanCommand
             }
 
             AnsiConsole.MarkupLine($"[grey]Tip: Use [/][bold cyan]jjx export . --budget 128k[/][grey] to generate a context pack.[/]");
-        }, dirArg, noJjignoreOpt, noGitignoreOpt, includeOpt);
+        });
 
         return cmd;
     }

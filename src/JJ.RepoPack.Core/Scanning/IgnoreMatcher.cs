@@ -53,8 +53,10 @@ public class IgnoreMatcher
 
     public void AddPattern(string pattern)
     {
-        if (!string.IsNullOrWhiteSpace(pattern))
-            _ignorePatterns.Add(pattern.Trim().Replace('\\', '/').TrimEnd('/'));
+        if (string.IsNullOrWhiteSpace(pattern)) return;
+        var trimmed = pattern.Trim();
+        if (!trimmed.StartsWith("#"))
+            _ignorePatterns.Add(trimmed.Replace('\\', '/').TrimEnd('/'));
     }
 
     public bool IsExcludedDirectory(string dirName, string relativePath)

@@ -14,6 +14,8 @@ public static class Program
         rootCommand.AddCommand(InitCommand.GetCommand());
         rootCommand.AddCommand(ScanCommand.GetCommand());
         rootCommand.AddCommand(ExportCommand.GetCommand());
+        rootCommand.AddCommand(MapCommand.GetCommand());
+        rootCommand.AddCommand(PreviewCommand.GetCommand());
         rootCommand.AddCommand(DoctorCommand.GetCommand());
 
         return await rootCommand.InvokeAsync(args);

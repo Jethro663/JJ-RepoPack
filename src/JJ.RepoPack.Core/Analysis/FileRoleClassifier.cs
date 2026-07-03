@@ -8,25 +8,28 @@ public static class FileRoleClassifier
 {
     public static string ClassifyRole(ScannedFile file)
     {
-        var name = file.FileName;
-        var ext = file.Extension.ToLowerInvariant();
-        var path = file.RelativePath.Replace('\\', '/').ToLowerInvariant();
+        var name = file.FileName ?? "";
+        var ext = (file.Extension ?? "").ToLowerInvariant();
+        var path = "/" + (file.RelativePath ?? name).Replace('\\', '/').TrimStart('/').ToLowerInvariant();
 
         // 1. Documentation
-        if (ext == ".md" || ext == ".txt" || ext == ".rst" || ext == ".adoc")
+        if (ext == ".md" || ext == ".txt" || ext == ".rst" || ext == ".adoc" ||
+            name.StartsWith("README", StringComparison.OrdinalIgnoreCase) ||
+            name.StartsWith("LICENSE", StringComparison.OrdinalIgnoreCase) ||
+            name.StartsWith("CONTRIBUTING", StringComparison.OrdinalIgnoreCase))
             return "Documentation";
 
         // 2. Configuration & Build
-        if (name.Equals("package.json", StringComparison.OrdinalIgnoreCase) ||
+        if (ext == ".json" || ext == ".toml" || ext == ".yaml" || ext == ".yml" || ext == ".ini" || ext == ".env" ||
+            name.StartsWith("appsettings", StringComparison.OrdinalIgnoreCase) ||
+            name.StartsWith(".git", StringComparison.OrdinalIgnoreCase) ||
+            name.StartsWith(".jj", StringComparison.OrdinalIgnoreCase) ||
+            name.Equals("package.json", StringComparison.OrdinalIgnoreCase) ||
             name.Equals("tsconfig.json", StringComparison.OrdinalIgnoreCase) ||
             name.Equals("Dockerfile", StringComparison.OrdinalIgnoreCase) ||
             name.Equals("Makefile", StringComparison.OrdinalIgnoreCase) ||
             name.EndsWith(".csproj", StringComparison.OrdinalIgnoreCase) ||
-            name.EndsWith(".sln", StringComparison.OrdinalIgnoreCase) ||
-            name.EndsWith(".toml", StringComparison.OrdinalIgnoreCase) ||
-            name.EndsWith(".yaml", StringComparison.OrdinalIgnoreCase) ||
-            name.EndsWith(".yml", StringComparison.OrdinalIgnoreCase) ||
-            name.EndsWith(".ini", StringComparison.OrdinalIgnoreCase))
+            name.EndsWith(".sln", StringComparison.OrdinalIgnoreCase))
         {
             return "Configuration";
         }
@@ -45,12 +48,12 @@ public static class FileRoleClassifier
             name.Equals("index.js", StringComparison.OrdinalIgnoreCase) ||
             name.Equals("index.ts", StringComparison.OrdinalIgnoreCase) ||
             name.Equals("main.py", StringComparison.OrdinalIgnoreCase) ||
+            name.Equals("app.py", StringComparison.OrdinalIgnoreCase) ||
             name.Equals("main.go", StringComparison.OrdinalIgnoreCase) ||
             name.Equals("main.rs", StringComparison.OrdinalIgnoreCase) ||
             name.Equals("App.tsx", StringComparison.OrdinalIgnoreCase) ||
             name.Equals("App.vue", StringComparison.OrdinalIgnoreCase))
         {
-            file.IsEntryPoint = true;
             return "Entry Point";
         }
 
@@ -75,7 +78,7 @@ public static class FileRoleClassifier
         }
 
         // 7. UI Component
-        if (ext == ".jsx" || ext == ".tsx" || ext == ".vue" || ext == ".svelte" || ext == ".html" || ext == ".css" || ext == ".scss" ||
+        if (ext == ".jsx" || ext == ".tsx" || ext == ".vue" || ext == ".svelte" || ext == ".html" || ext == ".css" || ext == ".scss" || ext == ".axaml" || ext == ".xaml" ||
             name.Contains("Component", StringComparison.OrdinalIgnoreCase) ||
             name.Contains("View", StringComparison.OrdinalIgnoreCase) ||
             name.Contains("Form", StringComparison.OrdinalIgnoreCase) ||
@@ -91,6 +94,7 @@ public static class FileRoleClassifier
             name.Contains("Scanner", StringComparison.OrdinalIgnoreCase) ||
             name.Contains("Engine", StringComparison.OrdinalIgnoreCase) ||
             name.Contains("Helper", StringComparison.OrdinalIgnoreCase) ||
+            name.Contains("Util", StringComparison.OrdinalIgnoreCase) ||
             path.Contains("/services/") || path.Contains("/core/") || path.Contains("/utils/"))
         {
             return "Service/Logic";

@@ -8,4 +8,8 @@ public class ExportOptions
     public bool OnlyChangedFiles { get; set; }
     public string ChangedSinceRef { get; set; } = "HEAD~1";
     public bool IncludeLineNumbers { get; set; }
+    public bool IncludeSkippedReport { get; set; } = true;
+    public bool IncludeLargeFilesReport { get; set; } = true;
+    public bool IncludeSecurityReport { get; set; } = true;
+    public bool AllowSecrets { get; set; }
 }

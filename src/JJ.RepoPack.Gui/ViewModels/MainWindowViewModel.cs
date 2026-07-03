@@ -65,6 +65,27 @@ public partial class MainWindowViewModel : ViewModelBase
     };
 
     [ObservableProperty]
+    private bool _allowSecrets;
+
+    [ObservableProperty]
+    private bool _onlyChangedFiles;
+
+    [ObservableProperty]
+    private string _changedSinceRef = "HEAD~1";
+
+    [ObservableProperty]
+    private bool _includeLargeFiles;
+
+    [ObservableProperty]
+    private string _includeFilesText = "";
+
+    [ObservableProperty]
+    private string _excludeFilesText = "";
+
+    [ObservableProperty]
+    private string _fullFilesText = "";
+
+    [ObservableProperty]
     private string _statusMessage = "Ready. Select a repository directory to scan.";
 
     [ObservableProperty]
@@ -74,6 +95,7 @@ public partial class MainWindowViewModel : ViewModelBase
     private string _previewText = "Scan a repository to generate AI context preview...";
 
     private ProjectInfo? _lastScanInfo;
+    private RepoPackConfig? _lastConfig;
 
     public MainWindowViewModel()
     {
@@ -81,6 +103,8 @@ public partial class MainWindowViewModel : ViewModelBase
 
     partial void OnSelectedModeChanged(string value) => UpdatePreview();
     partial void OnSelectedBudgetChanged(string value) => UpdatePreview();
+    partial void OnAllowSecretsChanged(bool value) => UpdatePreview();
+    partial void OnOnlyChangedFilesChanged(bool value) => UpdatePreview();
 
     [RelayCommand]
     public async Task ScanAsync()
@@ -98,12 +122,45 @@ public partial class MainWindowViewModel : ViewModelBase
 
         try
         {
-            var options = new ScanOptions
+            _lastConfig = await ConfigLoader.LoadFromDirectoryAsync(RepositoryPath);
+            var options = ConfigLoader.CreateScanOptions(_lastConfig, RepositoryPath);
+
+            if (!string.IsNullOrEmpty(_lastConfig.DefaultMode) && SelectedMode == "current_repo_state")
             {
-                RootPath = RepositoryPath,
-                RespectJjignore = true,
-                RespectGitignore = true
-            };
+                SelectedMode = _lastConfig.DefaultMode;
+            }
+            if (!string.IsNullOrEmpty(_lastConfig.DefaultBudget) && SelectedBudget == "128k")
+            {
+                SelectedBudget = _lastConfig.DefaultBudget;
+            }
+
+            if (AllowSecrets)
+            {
+                options.AllowSecrets = true;
+                options.ExcludeSensitiveFiles = false;
+            }
+            if (OnlyChangedFiles)
+            {
+                options.OnlyChangedFiles = true;
+                options.ChangedSinceRef = ChangedSinceRef;
+            }
+            if (IncludeLargeFiles) options.IncludeLargeFiles = true;
+
+            if (!string.IsNullOrWhiteSpace(IncludeFilesText))
+            {
+                foreach (var f in IncludeFilesText.Split(new[] { ',', ';', '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries))
+                    options.IncludeFiles.Add(f.Trim().Replace('\\', '/'));
+            }
+            if (!string.IsNullOrWhiteSpace(ExcludeFilesText))
+            {
+                foreach (var f in ExcludeFilesText.Split(new[] { ',', ';', '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries))
+                    options.ExcludeFiles.Add(f.Trim().Replace('\\', '/'));
+            }
+            if (!string.IsNullOrWhiteSpace(FullFilesText))
+            {
+                foreach (var f in FullFilesText.Split(new[] { ',', ';', '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries))
+                    options.FullFilePaths.Add(f.Trim().Replace('\\', '/'));
+            }
 
             var scanner = new RepositoryScanner(options);
             _lastScanInfo = await scanner.ScanAsync();
@@ -149,12 +206,16 @@ public partial class MainWindowViewModel : ViewModelBase
 
         try
         {
-            var exportOpts = new ExportOptions
+            var exportOpts = _lastConfig != null ? ConfigLoader.CreateExportOptions(_lastConfig) : new ExportOptions();
+            exportOpts.ExportMode = SelectedMode;
+            exportOpts.TokenBudget = SelectedBudget;
+            exportOpts.OutputPath = Path.Combine(RepositoryPath, $"JJ_EXPORT_{SelectedMode.ToUpperInvariant()}.md");
+            if (AllowSecrets) exportOpts.AllowSecrets = true;
+            if (OnlyChangedFiles)
             {
-                ExportMode = SelectedMode,
-                TokenBudget = SelectedBudget,
-                OutputPath = Path.Combine(RepositoryPath, $"JJ_EXPORT_{SelectedMode.ToUpperInvariant()}.md")
-            };
+                exportOpts.OnlyChangedFiles = true;
+                exportOpts.ChangedSinceRef = ChangedSinceRef;
+            }
 
             var exporter = new MarkdownExporter(exportOpts);
             await exporter.ExportToFileAsync(_lastScanInfo);
@@ -175,11 +236,15 @@ public partial class MainWindowViewModel : ViewModelBase
     public void UpdatePreview()
     {
         if (_lastScanInfo == null) return;
-        var exportOpts = new ExportOptions
+        var exportOpts = _lastConfig != null ? ConfigLoader.CreateExportOptions(_lastConfig) : new ExportOptions();
+        exportOpts.ExportMode = SelectedMode;
+        exportOpts.TokenBudget = SelectedBudget;
+        if (AllowSecrets) exportOpts.AllowSecrets = true;
+        if (OnlyChangedFiles)
         {
-            ExportMode = SelectedMode,
-            TokenBudget = SelectedBudget
-        };
+            exportOpts.OnlyChangedFiles = true;
+            exportOpts.ChangedSinceRef = ChangedSinceRef;
+        }
         PreviewText = TemplateEngine.RenderTemplate(_lastScanInfo, exportOpts);
     }
 }
