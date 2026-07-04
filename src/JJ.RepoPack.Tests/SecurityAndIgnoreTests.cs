@@ -71,7 +71,7 @@ public class SecurityAndIgnoreTests : IDisposable
     [Fact]
     public void SecretDetector_ContainsSensitiveContent_StripeLiveKey()
     {
-        Assert.True(SecretDetector.ContainsSensitiveContent("const key = \"mock_sk_abcdef1234567890abcdef1234567890\";"));
+        Assert.True(SecretDetector.ContainsSensitiveContent("const STRIPE_KEY = \"mock_secret_token_abcdef1234567890abcdef1234567890\";"));
     }
 
     [Fact]

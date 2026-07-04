@@ -49,7 +49,7 @@ public class ScannerTests : IDisposable
         Assert.False(SecretDetector.IsSensitiveFile("index.ts"));
 
         var safeContent = "const x = 42;";
-        var secretContent = "const API_KEY = \"mock_sk_1234567890abcdef1234567890abcdef\";";
+        var secretContent = "const API_KEY = \"mock_secret_key_1234567890abcdef1234567890abcdef\";";
 
         Assert.False(SecretDetector.ContainsSensitiveContent(safeContent));
         Assert.True(SecretDetector.ContainsSensitiveContent(secretContent));
