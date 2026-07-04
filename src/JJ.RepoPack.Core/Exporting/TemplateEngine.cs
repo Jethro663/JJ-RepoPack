@@ -61,9 +61,7 @@ public static class TemplateEngine
     {
         sb.AppendLine("## Suggested AI System Prompt");
         sb.AppendLine();
-        sb.AppendLine($"> **Instructions for AI Assistant:** You are analyzing an exported codebase snapshot for project `{info.ProjectName}`.");
-        sb.AppendLine("> Be concise, respect existing code architecture, and verify file SHAs before suggesting diffs.");
-        sb.AppendLine($"> Mode focus: `{mode}`.");
+        sb.Append(AiPromptRegistry.GetSuperPrompt(mode, info));
         sb.AppendLine();
         sb.AppendLine("---");
         sb.AppendLine();

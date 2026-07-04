@@ -11,14 +11,14 @@
 * **Main Purpose:** A Linux-first developer command-line tool (`jjx`) and cross-platform desktop application (`Avalonia UI`) designed to scan repositories, filter noise, classify source files by functional role, estimate LLM token budget consumption, protect sensitive secrets, and export structured Markdown context packs for manual AI-assisted coding workflows.
 * **Core Philosophy:** *“Code manually. Export intelligently. Ask AI clearly. Stay in control.”* JJ RepoPack is explicitly **not** an autonomous coding agent that edits codebases directly; rather, it is a high-precision context builder that puts the developer in control of what is shared with LLMs.
 * **Current Maturity Level:** Advanced production-ready prototype moving toward a 10/10 target quality rating (currently evaluated around ~8.5/10). The modern core engine, CLI, GUI, and 123-test automated test suite are fully operational and verified, though minor roadmap alignment tasks remain between CLI argument parsing and core engine capabilities.
-* **Main Tech Stack:** **.NET 8.0 (C# 12)** for the active cross-platform solution (`src/JJ.RepoPack.sln`), utilizing `Spectre.Console`, `System.CommandLine`, `Avalonia UI`, `CommunityToolkit.Mvvm`, and `xUnit`. The repository also retains an older legacy Windows-only prototype built on **.NET Framework 4.7.2 / WinForms** (`JD-Code Exporter/`).
-* **Production Readiness Assessment:** The modern `.NET 8` core engine (`JJ.RepoPack.Core`), command-line tool (`JJ.RepoPack.Cli`), and automated test suite (`JJ.RepoPack.Tests`) are production-ready for developer workflows across Linux, macOS, and Windows. Automated distribution scripts (`build_release.sh`) generate self-contained release packages in `./dist/`. However, some cleanup of legacy code and completion of CLI flag wiring are ongoing.
+* **Main Tech Stack:** **.NET 8.0 (C# 12)** for the active cross-platform solution (`src/JJ.RepoPack.sln`), utilizing `Spectre.Console`, `System.CommandLine`, `Avalonia UI`, `CommunityToolkit.Mvvm`, and `xUnit`.
+* **Production Readiness Assessment:** The modern `.NET 8` core engine (`JJ.RepoPack.Core`), command-line tool (`JJ.RepoPack.Cli`), and automated test suite (`JJ.RepoPack.Tests`) are production-ready for developer workflows across Linux, macOS, and Windows. Automated distribution scripts (`build_release.sh`) generate self-contained release packages in `./dist/`.
 
 ---
 
 ## 2. Repository Structure
 
-The repository is structured into two primary eras of development: the active cross-platform `.NET 8` solution in `src/`, and the legacy Windows-only `.NET Framework 4.7.2` project in `JD-Code Exporter/`.
+The repository contains the active cross-platform `.NET 8` solution in `src/`, with documentation and historical migration plans preserved in `docs/`.
 
 ```txt
 /home/jethro/Documents/Projects/Main Projects/JD-Code Exporter/
@@ -35,20 +35,8 @@ The repository is structured into two primary eras of development: the active cr
 ├── docs/                        # Technical documentation manuals
 │   ├── architecture.md          # Architectural layering and component diagrams
 │   ├── export-modes.md          # Guide to the 11 specialized AI markdown export templates
+│   ├── migration-plan.md        # Detailed architectural blueprint for the Linux / .NET 8 rewrite
 │   └── usage.md                 # CLI and GUI installation and usage manual
-├── JD-Code Exporter/            # [LEGACY / DUPLICATED] Original Windows-only WinForms prototype
-│   ├── App.config
-│   ├── Form1.cs                 # Monolithic legacy GUI and scanning logic (47 KB)
-│   ├── Form1.Designer.cs / .resx
-│   ├── JD-Code Exporter.csproj  # .NET Framework 4.7.2 project file
-│   ├── JJ-REPO MIGRATION PLAN.md # Detailed architectural blueprint for the Linux / .NET 8 rewrite
-│   ├── packages.config          # Legacy NuGet packages config (currently empty)
-│   └── CURRENT_REPO_STATE.md    # [DUPLICATED / GENERATED] Legacy 38 KB export dump
-├── packages/                    # [UNUSED / UNREFERENCED] Root NuGet directory from old experiments
-│   ├── BouncyCastle.Cryptography.2.6.2/
-│   ├── DocumentFormat.OpenXml.3.3.0/
-│   ├── SkiaSharp.3.119.0/
-│   └── iTextSharp.LGPLv2.Core.3.7.7/ (and 7 other unreferenced package folders)
 ├── src/                         # [ACTIVE] Modern cross-platform .NET 8 solution
 │   ├── JJ.RepoPack.sln          # Master solution file
 │   ├── JJ.RepoPack.Core/        # Standalone C# library (scanning, analysis, tokenization, AI, export)
@@ -63,14 +51,12 @@ The repository is structured into two primary eras of development: the active cr
 ├── PRIORITY_ROADMAP.md          # Prioritized engineering roadmap focusing on CLI-engine feature alignment
 ├── README.md                    # Main project overview, vision, architecture, and quickstart commands
 ├── remediation_plan.md          # 10/10 quality remediation roadmap (source integrity, large files, etc.)
-└── CURRENT_REPO_STATE.md        # [GENERATED] Target markdown audit document (this file)
+└── CURRENT_REPO_STATE.md        # Target markdown audit document (this file)
 ```
 
-### Folder Evaluation & Anomalies
+### Folder Evaluation
 * **`src/` (Active & Production-Ready):** Cleanly separated by dependency layering. No misplaced or unused code detected within the active `.NET 8` projects.
-* **`JD-Code Exporter/` (Legacy Duplication):** This directory represents the old monolithic Windows prototype. While historically valuable for context (`JJ-REPO MIGRATION PLAN.md`), its code is completely superseded by `src/`. It is technically dead code in the modern build.
-* **`packages/` (Unused / Misplaced):** This root directory contains 11 unreferenced third-party NuGet package folders (OpenXml, iTextSharp, SkiaSharp, BouncyCastle). Neither the old `packages.config` nor any modern `.csproj` in `src/` references these folders. They appear to be remnants of earlier PDF/Docx export experiments and should be removed.
-* **Generated Snapshot Clutter:** Previous runs of `jjx export` created giant static markdown dumps tracked in Git (`CURRENT_REPO_STATE.md` at root was previously 168 KB, and `JD-Code Exporter/CURRENT_REPO_STATE.md` is 38 KB).
+* **`docs/` (Documentation & Architecture):** Contains comprehensive guides and the historical migration plan (`migration-plan.md`).
 
 ---
 

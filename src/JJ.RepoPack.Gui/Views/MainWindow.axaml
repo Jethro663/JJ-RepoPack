@@ -3,158 +3,541 @@
         xmlns:vm="using:JJ.RepoPack.Gui.ViewModels"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        mc:Ignorable="d" d:DesignWidth="1100" d:DesignHeight="750"
-        Width="1100" Height="750"
+        mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="800"
+        Width="1280" Height="800"
+        MinWidth="900" MinHeight="600"
+        CanResize="True"
         WindowStartupLocation="CenterScreen"
         x:Class="JJ.RepoPack.Gui.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
-        Icon="/Assets/avalonia-logo.ico"
+        Icon="/Assets/icon.ico"
         Title="JJ RepoPack — AI Context Builder"
-        Background="#181818">
+        Background="#0F1419">
 
     <Design.DataContext>
         <vm:MainWindowViewModel/>
     </Design.DataContext>
 
-    <Grid RowDefinitions="Auto,Auto,*,Auto,Auto" Margin="16">
+    <!-- ══════════════════════════════════════════════════════════════
+         ROOT PANEL — overlays toast + help panel on top of main content
+         ══════════════════════════════════════════════════════════════ -->
+    <Panel>
 
-        <!-- Row 0: Header -->
-        <StackPanel Grid.Row="0" Margin="0,0,0,16">
-            <TextBlock Text="JJ RepoPack" FontSize="26" FontWeight="Bold" Foreground="#61AFEF"/>
-            <TextBlock Text="Code manually. Export intelligently. Ask AI clearly. Stay in control." 
-                       FontSize="13" Foreground="#ABB2BF" Margin="0,4,0,0"/>
-        </StackPanel>
+        <!-- ════════════════════════════════════════════════════════
+             MAIN CONTENT
+             ════════════════════════════════════════════════════════ -->
+        <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" Margin="24,20,24,16">
 
-        <!-- Row 1: Top Bar (Path selection & Scan) -->
-        <Border Grid.Row="1" Background="#21252B" CornerRadius="6" Padding="12" Margin="0,0,0,16">
-            <Grid ColumnDefinitions="Auto,*,Auto,Auto">
-                <TextBlock Grid.Column="0" Text="Repository Path:" VerticalAlignment="Center" 
-                           FontWeight="SemiBold" Foreground="#E5C07B" Margin="0,0,12,0"/>
-                <TextBox Grid.Column="1" Text="{Binding RepositoryPath}" PlaceholderText="Select or paste repository root directory..."
-                         Background="#181A1F" Foreground="White" BorderBrush="#3E4451" VerticalAlignment="Center"/>
-                <Button Grid.Column="2" x:Name="BrowseButton" Content="Browse..." 
-                        Margin="8,0,0,0" Padding="12,6" Background="#3E4451" Foreground="White" VerticalAlignment="Center"/>
-                <Button Grid.Column="3" Command="{Binding ScanCommand}" Content="🔍 Scan Repo" 
-                        Margin="8,0,0,0" Padding="16,6" Background="#61AFEF" Foreground="#181818" FontWeight="Bold" VerticalAlignment="Center"/>
-            </Grid>
-        </Border>
-
-        <!-- Row 2: Main Workspace Grid -->
-        <Grid Grid.Row="2" ColumnDefinitions="320,16,*" Margin="0,0,0,16">
-            
-            <!-- Left Panel: Detected Stack & Statistics -->
-            <Grid Grid.Column="0" RowDefinitions="Auto,16,*">
-                <!-- Stats Card -->
-                <Border Grid.Row="0" Background="#21252B" CornerRadius="6" Padding="14">
-                    <StackPanel Spacing="8">
-                        <TextBlock Text="📊 Repository Statistics" FontSize="15" FontWeight="Bold" Foreground="#98C379"/>
-                        <Separator Background="#3E4451" Height="1"/>
-                        <Grid ColumnDefinitions="*,Auto">
-                            <TextBlock Grid.Column="0" Text="Files Included:" Foreground="#ABB2BF"/>
-                            <TextBlock Grid.Column="1" Text="{Binding TotalFiles}" FontWeight="Bold" Foreground="White"/>
-                        </Grid>
-                        <Grid ColumnDefinitions="*,Auto">
-                            <TextBlock Grid.Column="0" Text="Estimated AI Tokens:" Foreground="#ABB2BF"/>
-                            <TextBlock Grid.Column="1" Text="{Binding TotalTokens, StringFormat='~{0:N0}'}" FontWeight="Bold" Foreground="#E5C07B"/>
-                        </Grid>
-                        <Grid ColumnDefinitions="*,Auto">
-                            <TextBlock Grid.Column="0" Text="Excluded Secret Files:" Foreground="#ABB2BF"/>
-                            <TextBlock Grid.Column="1" Text="{Binding ExcludedSecretsCount}" FontWeight="Bold" Foreground="#E06C75"/>
-                        </Grid>
+            <!-- ─────────────────────────────────────────────────
+                 ROW 0 — Header Bar
+                 ───────────────────────────────────────────────── -->
+            <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,20">
+                <!-- Left: Branding -->
+                <StackPanel Grid.Column="0" Spacing="4">
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <TextBlock Text="⚡" FontSize="28" VerticalAlignment="Center"/>
+                        <TextBlock Text="JJ RepoPack" FontSize="28" FontWeight="Bold" Foreground="#2DD4BF"/>
+                        <Border Background="#1E2630" CornerRadius="12" Padding="10,4" VerticalAlignment="Center"
+                                BorderBrush="#2A3441" BorderThickness="1">
+                            <TextBlock Text="AI Context Builder" FontSize="11" Foreground="#8899AA" FontWeight="SemiBold"/>
+                        </Border>
                     </StackPanel>
-                </Border>
+                    <TextBlock Text="Code manually  ·  Export intelligently  ·  Ask AI clearly  ·  Stay in control"
+                               FontSize="12" Foreground="#5A6B7C" Margin="42,0,0,0"/>
+                </StackPanel>
 
-                <!-- Stack Card -->
-                <Border Grid.Row="2" Background="#21252B" CornerRadius="6" Padding="14">
-                    <Grid RowDefinitions="Auto,8,*">
-                        <TextBlock Grid.Row="0" Text="⚡ Detected Technologies" FontSize="15" FontWeight="Bold" Foreground="#61AFEF"/>
-                        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
-                            <ItemsControl ItemsSource="{Binding DetectedTechnologies}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <Border Background="#181A1F" CornerRadius="4" Padding="10" Margin="0,0,0,8" BorderBrush="#3E4451" BorderThickness="1">
-                                            <StackPanel Spacing="2">
+                <!-- Right: Help Button -->
+                <Button Grid.Column="1" x:Name="HelpButton"
+                        Command="{Binding ToggleHelpPanelCommand}"
+                        Width="40" Height="40"
+                        CornerRadius="20"
+                        Background="#1E2630"
+                        BorderBrush="#2DD4BF" BorderThickness="1.5"
+                        HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                        Padding="0"
+                        ToolTip.Tip="Open help &amp; usage guide">
+                    <TextBlock Text="?" FontSize="18" FontWeight="Bold" Foreground="#2DD4BF"
+                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Button>
+            </Grid>
+
+            <!-- ─────────────────────────────────────────────────
+                 ROW 1 — Repository Path Bar
+                 ───────────────────────────────────────────────── -->
+            <Border Grid.Row="1" Background="#171D24" CornerRadius="12" Padding="16,12"
+                    BorderBrush="#2A3441" BorderThickness="1" Margin="0,0,0,16">
+                <Grid ColumnDefinitions="Auto,*,Auto,Auto" >
+                    <!-- Folder Icon Label -->
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" Margin="0,0,14,0">
+                        <TextBlock Text="📂" FontSize="18" VerticalAlignment="Center"/>
+                        <TextBlock Text="Repository" Foreground="#8899AA" FontWeight="SemiBold" VerticalAlignment="Center" FontSize="13"/>
+                    </StackPanel>
+
+                    <!-- Path TextBox -->
+                    <TextBox Grid.Column="1" Text="{Binding RepositoryPath}"
+                             PlaceholderText="Select or paste repository root directory..."
+                             VerticalAlignment="Center"/>
+
+                    <!-- Browse Button (icon-driven) -->
+                    <Button Grid.Column="2" x:Name="BrowseButton"
+                            Margin="10,0,0,0" Padding="12,8"
+                            Background="#1E2630" Foreground="#E8EDF3"
+                            ToolTip.Tip="Browse for repository folder">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <TextBlock Text="📁" FontSize="14" VerticalAlignment="Center"/>
+                            <TextBlock Text="Browse" FontSize="13" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+
+                    <!-- Scan Button (accent) -->
+                    <Button Grid.Column="3" Command="{Binding ScanCommand}"
+                            Margin="8,0,0,0" Padding="18,8"
+                            Background="#2DD4BF" Foreground="#0F1419" FontWeight="Bold"
+                            ToolTip.Tip="Scan the repository to detect stack, files, and tokens">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <TextBlock Text="🔍" FontSize="14" VerticalAlignment="Center"/>
+                            <TextBlock Text="Scan" FontSize="13" FontWeight="Bold" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                </Grid>
+            </Border>
+
+            <!-- ─────────────────────────────────────────────────
+                 ROW 2 — Progress Bar (animated, shows during scan/export)
+                 ───────────────────────────────────────────────── -->
+            <Border Grid.Row="2" IsVisible="{Binding IsProgressVisible}" Margin="0,0,0,12">
+                <Grid RowDefinitions="Auto,6">
+                    <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="4,0,4,4">
+                        <TextBlock Grid.Column="0" Text="{Binding ScanProgressText}"
+                                   FontSize="12" Foreground="#8899AA"/>
+                        <TextBlock Grid.Column="1" Text="{Binding ScanProgress, StringFormat='{}{0:0}%'}"
+                                   FontSize="12" FontWeight="Bold" Foreground="#2DD4BF"/>
+                    </Grid>
+                    <ProgressBar Grid.Row="1" Minimum="0" Maximum="100"
+                                 Value="{Binding ScanProgress}"
+                                 Height="6" CornerRadius="3"
+                                 Foreground="#2DD4BF" Background="#1E2630"/>
+                </Grid>
+            </Border>
+
+            <!-- ─────────────────────────────────────────────────
+                 ROW 3 — Main Workspace (2-Column)
+                 ───────────────────────────────────────────────── -->
+            <Grid Grid.Row="3" ColumnDefinitions="320,20,*" Margin="0,0,0,16">
+
+                <!-- ═══════════════════════════════════════════
+                     LEFT PANEL — Stats & Technologies
+                     ═══════════════════════════════════════════ -->
+                <Grid Grid.Column="0" RowDefinitions="Auto,16,*">
+
+                    <!-- Stats Card -->
+                    <Border Grid.Row="0" Background="#171D24" CornerRadius="12" Padding="0"
+                            BorderBrush="#2A3441" BorderThickness="1">
+                        <StackPanel>
+                            <!-- Header -->
+                            <Border Padding="16,14,16,12">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <TextBlock Text="📊" FontSize="16"/>
+                                    <TextBlock Text="Repository Statistics" FontSize="15" FontWeight="Bold" Foreground="#E8EDF3"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Height="1" Background="#2A3441"/>
+
+                            <!-- Stat Rows -->
+                            <StackPanel Margin="4,8,4,8" Spacing="4">
+                                <!-- Files -->
+                                <Border Background="#141A21" CornerRadius="8" Padding="14,10"
+                                        BorderBrush="#2A3441" BorderThickness="0,0,0,0">
+                                    <Grid ColumnDefinitions="Auto,*,Auto">
+                                        <Border Grid.Column="0" Width="3" Height="20" CornerRadius="2" Background="#2DD4BF"
+                                                VerticalAlignment="Center" Margin="0,0,12,0"/>
+                                        <TextBlock Grid.Column="1" Text="Files Included" Foreground="#8899AA"
+                                                   VerticalAlignment="Center" FontSize="13"/>
+                                        <TextBlock Grid.Column="2" Text="{Binding TotalFiles}" FontWeight="Bold"
+                                                   Foreground="#E8EDF3" FontSize="16" VerticalAlignment="Center"/>
+                                    </Grid>
+                                </Border>
+
+                                <!-- Tokens -->
+                                <Border Background="#141A21" CornerRadius="8" Padding="14,10"
+                                        BorderBrush="#2A3441" BorderThickness="0,0,0,0">
+                                    <Grid ColumnDefinitions="Auto,*,Auto">
+                                        <Border Grid.Column="0" Width="3" Height="20" CornerRadius="2" Background="#FBBF24"
+                                                VerticalAlignment="Center" Margin="0,0,12,0"/>
+                                        <TextBlock Grid.Column="1" Text="Estimated AI Tokens" Foreground="#8899AA"
+                                                   VerticalAlignment="Center" FontSize="13"/>
+                                        <TextBlock Grid.Column="2" Text="{Binding TotalTokens, StringFormat='~{0:N0}'}"
+                                                   FontWeight="Bold" Foreground="#FBBF24" FontSize="16" VerticalAlignment="Center"/>
+                                    </Grid>
+                                </Border>
+
+                                <!-- Secrets -->
+                                <Border Background="#141A21" CornerRadius="8" Padding="14,10"
+                                        BorderBrush="#2A3441" BorderThickness="0,0,0,0">
+                                    <Grid ColumnDefinitions="Auto,*,Auto">
+                                        <Border Grid.Column="0" Width="3" Height="20" CornerRadius="2" Background="#FB7185"
+                                                VerticalAlignment="Center" Margin="0,0,12,0"/>
+                                        <TextBlock Grid.Column="1" Text="Excluded Secrets" Foreground="#8899AA"
+                                                   VerticalAlignment="Center" FontSize="13"/>
+                                        <TextBlock Grid.Column="2" Text="{Binding ExcludedSecretsCount}" FontWeight="Bold"
+                                                   Foreground="#FB7185" FontSize="16" VerticalAlignment="Center"/>
+                                    </Grid>
+                                </Border>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Technologies Card -->
+                    <Border Grid.Row="2" Background="#171D24" CornerRadius="12"
+                            BorderBrush="#2A3441" BorderThickness="1">
+                        <Grid RowDefinitions="Auto,Auto,*">
+                            <!-- Header -->
+                            <Border Grid.Row="0" Padding="16,14,16,12">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <TextBlock Text="⚡" FontSize="16"/>
+                                    <TextBlock Text="Detected Technologies" FontSize="15" FontWeight="Bold" Foreground="#E8EDF3"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Row="1" Height="1" Background="#2A3441"/>
+
+                            <!-- Tech List -->
+                            <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" Margin="4,8,4,8">
+                                <ItemsControl ItemsSource="{Binding DetectedTechnologies}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Background="#141A21" CornerRadius="8" Padding="12,10" Margin="0,0,0,6"
+                                                    BorderBrush="#2A3441" BorderThickness="1"
+                                                    ToolTip.Tip="{Binding Evidence}">
                                                 <Grid ColumnDefinitions="*,Auto">
-                                                    <TextBlock Grid.Column="0" Text="{Binding Name}" FontWeight="Bold" Foreground="#61AFEF"/>
-                                                    <Border Grid.Column="1" Background="#2C313C" CornerRadius="3" Padding="6,2">
-                                                        <TextBlock Text="{Binding Category}" FontSize="10" Foreground="#E5C07B"/>
+                                                    <StackPanel Grid.Column="0" Spacing="2">
+                                                        <TextBlock Text="{Binding Name}" FontWeight="Bold"
+                                                                   Foreground="#2DD4BF" FontSize="13"/>
+                                                        <TextBlock Text="{Binding Evidence}" FontSize="11"
+                                                                   Foreground="#5A6B7C" TextTrimming="CharacterEllipsis"
+                                                                   MaxLines="1"/>
+                                                    </StackPanel>
+                                                    <Border Grid.Column="1" Background="#1E2630" CornerRadius="6"
+                                                            Padding="8,4" VerticalAlignment="Center"
+                                                            BorderBrush="#2A3441" BorderThickness="1">
+                                                        <TextBlock Text="{Binding Category}" FontSize="10"
+                                                                   Foreground="#FBBF24" FontWeight="SemiBold"/>
                                                     </Border>
                                                 </Grid>
-                                                <TextBlock Text="{Binding Evidence}" FontSize="11" Foreground="#7F848E" TextTrimming="CharacterEllipsis"/>
-                                            </StackPanel>
-                                        </Border>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </ScrollViewer>
-                    </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <!-- ═══════════════════════════════════════════
+                     RIGHT PANEL — Manifest & Preview Tabs
+                     ═══════════════════════════════════════════ -->
+                <Border Grid.Column="2" Background="#171D24" CornerRadius="12"
+                        BorderBrush="#2A3441" BorderThickness="1" Padding="4">
+                    <TabControl Margin="8,4,8,8">
+
+                        <!-- Tab: File Manifest -->
+                        <TabItem Header="📑  File Manifest">
+                            <Grid RowDefinitions="Auto,8,*" Margin="4,8,4,4">
+                                <!-- Header Row -->
+                                <Border Grid.Row="0" Background="#141A21" CornerRadius="8" Padding="14,10">
+                                    <Grid ColumnDefinitions="3*,1.5*,80,100">
+                                        <TextBlock Grid.Column="0" Text="Relative Path" FontWeight="Bold"
+                                                   Foreground="#8899AA" FontSize="12"/>
+                                        <TextBlock Grid.Column="1" Text="Role" FontWeight="Bold"
+                                                   Foreground="#8899AA" FontSize="12"/>
+                                        <TextBlock Grid.Column="2" Text="Score" FontWeight="Bold"
+                                                   Foreground="#8899AA" FontSize="12" HorizontalAlignment="Right"/>
+                                        <TextBlock Grid.Column="3" Text="Tokens" FontWeight="Bold"
+                                                   Foreground="#8899AA" FontSize="12" HorizontalAlignment="Right"/>
+                                    </Grid>
+                                </Border>
+
+                                <!-- File List -->
+                                <ListBox Grid.Row="2" ItemsSource="{Binding ScannedFiles}" Background="Transparent"
+                                         BorderThickness="0">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid ColumnDefinitions="3*,1.5*,80,100" Margin="4,2">
+                                                <TextBlock Grid.Column="0" Text="{Binding RelativePath}"
+                                                           Foreground="#E8EDF3" TextTrimming="CharacterEllipsis"
+                                                           FontSize="12.5"
+                                                           ToolTip.Tip="{Binding RelativePath}"/>
+                                                <Border Grid.Column="1" HorizontalAlignment="Left"
+                                                        Background="#1E2630" CornerRadius="4" Padding="8,3"
+                                                        VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding Role}" Foreground="#FBBF24"
+                                                               FontSize="11" FontWeight="SemiBold"/>
+                                                </Border>
+                                                <StackPanel Grid.Column="2" Orientation="Horizontal"
+                                                            HorizontalAlignment="Right" Spacing="6"
+                                                            VerticalAlignment="Center">
+                                                    <Border Width="6" Height="6" CornerRadius="3"
+                                                            Background="#34D399" VerticalAlignment="Center"/>
+                                                    <TextBlock Text="{Binding ImportanceScore}"
+                                                               Foreground="#34D399" FontSize="12"
+                                                               FontWeight="SemiBold"/>
+                                                </StackPanel>
+                                                <TextBlock Grid.Column="3"
+                                                           Text="{Binding EstimatedTokens, StringFormat='~{0:N0}'}"
+                                                           Foreground="#2DD4BF" HorizontalAlignment="Right"
+                                                           FontSize="12" VerticalAlignment="Center"/>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                            </Grid>
+                        </TabItem>
+
+                        <!-- Tab: AI Context Preview -->
+                        <TabItem Header="👁  AI Context Preview">
+                            <TextBox Text="{Binding PreviewText}" IsReadOnly="True" AcceptsReturn="True"
+                                     FontFamily="Cascadia Code, JetBrains Mono, Consolas, Monospace"
+                                     FontSize="12" Background="#0F1419"
+                                     Foreground="#8899AA" BorderThickness="0" TextWrapping="NoWrap"
+                                     CornerRadius="8" Padding="16,12" Margin="4,8,4,4"
+                                     ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                                     ScrollViewer.VerticalScrollBarVisibility="Auto"/>
+                        </TabItem>
+                    </TabControl>
                 </Border>
+
             </Grid>
 
-            <!-- Right Panel: Manifest & Preview Tabs -->
-            <Border Grid.Column="2" Background="#21252B" CornerRadius="6" Padding="12">
-                <TabControl>
-                    <TabItem Header="📑 File Manifest">
-                        <Grid RowDefinitions="Auto,8,*">
-                            <!-- Header Row -->
-                            <Border Grid.Row="0" Background="#181A1F" CornerRadius="4" Padding="10,8">
-                                <Grid ColumnDefinitions="3*,1.5*,80,100">
-                                    <TextBlock Grid.Column="0" Text="Relative Path" FontWeight="Bold" Foreground="#ABB2BF"/>
-                                    <TextBlock Grid.Column="1" Text="Role" FontWeight="Bold" Foreground="#ABB2BF"/>
-                                    <TextBlock Grid.Column="2" Text="Score" FontWeight="Bold" Foreground="#ABB2BF" HorizontalAlignment="Right"/>
-                                    <TextBlock Grid.Column="3" Text="Tokens" FontWeight="Bold" Foreground="#ABB2BF" HorizontalAlignment="Right"/>
-                                </Grid>
-                            </Border>
-                            <!-- List -->
-                            <ListBox Grid.Row="2" ItemsSource="{Binding ScannedFiles}" Background="Transparent">
-                                <ListBox.ItemTemplate>
-                                    <DataTemplate>
-                                        <Grid ColumnDefinitions="3*,1.5*,80,100" Margin="0,4">
-                                            <TextBlock Grid.Column="0" Text="{Binding RelativePath}" Foreground="White" TextTrimming="CharacterEllipsis"/>
-                                            <TextBlock Grid.Column="1" Text="{Binding Role}" Foreground="#E5C07B"/>
-                                            <TextBlock Grid.Column="2" Text="{Binding ImportanceScore}" Foreground="#98C379" HorizontalAlignment="Right"/>
-                                            <TextBlock Grid.Column="3" Text="{Binding EstimatedTokens, StringFormat='~{0:N0}'}" Foreground="#61AFEF" HorizontalAlignment="Right"/>
-                                        </Grid>
-                                    </DataTemplate>
-                                </ListBox.ItemTemplate>
-                            </ListBox>
-                        </Grid>
-                    </TabItem>
-                    <TabItem Header="👁 AI Context Preview">
-                        <TextBox Text="{Binding PreviewText}" IsReadOnly="True" AcceptsReturn="True"
-                                 FontFamily="Consolas, Monospace" FontSize="12" Background="#181A1F"
-                                 Foreground="#ABB2BF" BorderThickness="0" TextWrapping="NoWrap"
-                                 ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto"/>
-                    </TabItem>
-                </TabControl>
+            <!-- ─────────────────────────────────────────────────
+                 ROW 4 — Export Controls (floating toolbar)
+                 ───────────────────────────────────────────────── -->
+            <Border Grid.Row="4" Background="#171D24" CornerRadius="12" Padding="16,12"
+                    BorderBrush="#2A3441" BorderThickness="1">
+                <Grid ColumnDefinitions="Auto,160,16,Auto,100,16,Auto,*,Auto,10,Auto">
+                    <!-- Export Mode -->
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                        <TextBlock Text="🎯" FontSize="14" VerticalAlignment="Center"/>
+                        <TextBlock Text="Mode" FontWeight="SemiBold" Foreground="#8899AA" FontSize="13"
+                                   VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <ComboBox Grid.Column="1" ItemsSource="{Binding AvailableModes}"
+                              SelectedItem="{Binding SelectedMode}"
+                              HorizontalAlignment="Stretch" VerticalAlignment="Center"
+                              ToolTip.Tip="Select AI export mode (e.g. bug report, architecture review)"/>
+
+                    <!-- Token Budget -->
+                    <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                        <TextBlock Text="🪙" FontSize="14" VerticalAlignment="Center"/>
+                        <TextBlock Text="Budget" FontWeight="SemiBold" Foreground="#8899AA" FontSize="13"
+                                   VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <ComboBox Grid.Column="4" ItemsSource="{Binding AvailableBudgets}"
+                              SelectedItem="{Binding SelectedBudget}"
+                              HorizontalAlignment="Stretch" VerticalAlignment="Center"
+                              ToolTip.Tip="Token budget cap for the export (8k, 32k, 128k, 300k, unlimited)"/>
+
+                    <!-- Mind Map Toggle -->
+                    <ToggleButton Grid.Column="6" IsChecked="{Binding IsMindMapExportEnabled}"
+                                  Background="#1E293B" Foreground="#E2E8F0"
+                                  Padding="12,8" CornerRadius="8" VerticalAlignment="Center"
+                                  ToolTip.Tip="Toggle 3D Obsidian Mind Map Folder Export mode">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <TextBlock Text="🧠" FontSize="14" VerticalAlignment="Center"/>
+                            <TextBlock Text="Mind Map" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </ToggleButton>
+
+                    <!-- Export Button (accent) -->
+                    <Button Grid.Column="8" Command="{Binding ExportCommand}"
+                            Background="#34D399" Foreground="#0F1419" FontWeight="Bold"
+                            Padding="18,10" CornerRadius="8"
+                            ToolTip.Tip="Export context pack to disk">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="💾" FontSize="14" VerticalAlignment="Center"/>
+                            <TextBlock Text="Export" FontSize="13" FontWeight="Bold" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+
+                    <!-- Copy Button (outline/ghost style) -->
+                    <Button Grid.Column="10" x:Name="CopyButton"
+                            Background="Transparent" Foreground="#2DD4BF"
+                            BorderBrush="#2DD4BF" BorderThickness="1.5"
+                            Padding="18,10" CornerRadius="8"
+                            ToolTip.Tip="Copy the AI context preview text to clipboard">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="📋" FontSize="14" VerticalAlignment="Center"/>
+                            <TextBlock Text="Copy" FontSize="13" FontWeight="Bold" VerticalAlignment="Center"
+                                       Foreground="#2DD4BF"/>
+                        </StackPanel>
+                    </Button>
+                </Grid>
             </Border>
 
         </Grid>
 
-        <!-- Row 3: Export Controls -->
-        <Border Grid.Row="3" Background="#21252B" CornerRadius="6" Padding="12" Margin="0,0,0,12">
-            <Grid ColumnDefinitions="Auto,180,16,Auto,120,*,Auto,Auto">
-                <TextBlock Grid.Column="0" Text="Export Mode:" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="#ABB2BF" Margin="0,0,8,0"/>
-                <ComboBox Grid.Column="1" ItemsSource="{Binding AvailableModes}" SelectedItem="{Binding SelectedMode}" 
-                          Background="#181A1F" Foreground="White" HorizontalAlignment="Stretch"/>
-
-                <TextBlock Grid.Column="3" Text="Token Budget:" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="#ABB2BF" Margin="0,0,8,0"/>
-                <ComboBox Grid.Column="4" ItemsSource="{Binding AvailableBudgets}" SelectedItem="{Binding SelectedBudget}" 
-                          Background="#181A1F" Foreground="White" HorizontalAlignment="Stretch"/>
-
-                <Button Grid.Column="6" Command="{Binding ExportCommand}" Content="💾 Export Context Pack" 
-                        Margin="0,0,8,0" Padding="16,8" Background="#98C379" Foreground="#181818" FontWeight="Bold"/>
-                <Button Grid.Column="7" x:Name="CopyButton" Content="📋 Copy Preview" 
-                        Padding="14,8" Background="#3E4451" Foreground="White"/>
+        <!-- ════════════════════════════════════════════════════════
+             TOAST NOTIFICATION (floating top banner)
+             ════════════════════════════════════════════════════════ -->
+        <Border x:Name="ToastBanner"
+                IsVisible="{Binding IsToastVisible}"
+                HorizontalAlignment="Center" VerticalAlignment="Top"
+                Margin="0,16,0,0"
+                CornerRadius="10"
+                Padding="20,12"
+                MinWidth="300" MaxWidth="600"
+                BorderThickness="1">
+            <Border.Background>
+                <SolidColorBrush Color="#171D24"/>
+            </Border.Background>
+            <Border.BorderBrush>
+                <SolidColorBrush Color="#2A3441"/>
+            </Border.BorderBrush>
+            <Grid ColumnDefinitions="Auto,*,Auto">
+                <TextBlock Grid.Column="0" x:Name="ToastIcon" Text="✓" FontSize="16" FontWeight="Bold"
+                           Foreground="#34D399" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                <TextBlock Grid.Column="1" Text="{Binding ToastMessage}" Foreground="#E8EDF3"
+                           FontSize="13" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                <Button Grid.Column="2" Command="{Binding DismissToastCommand}"
+                        Background="Transparent" BorderThickness="0" Padding="8,4"
+                        Margin="12,0,0,0" Cursor="Hand"
+                        ToolTip.Tip="Dismiss">
+                    <TextBlock Text="✕" Foreground="#5A6B7C" FontSize="14"/>
+                </Button>
             </Grid>
         </Border>
 
-        <!-- Row 4: Status Bar -->
-        <Grid Grid.Row="4" ColumnDefinitions="Auto,*,Auto" Margin="4,0">
-            <TextBlock Grid.Column="0" Text="Status:" FontWeight="Bold" Foreground="#ABB2BF" Margin="0,0,8,0"/>
-            <TextBlock Grid.Column="1" Text="{Binding StatusMessage}" Foreground="White" TextTrimming="CharacterEllipsis"/>
-            <ProgressBar Grid.Column="2" IsIndeterminate="True" Width="120" Height="8" IsVisible="{Binding IsBusy}"/>
-        </Grid>
+        <!-- ════════════════════════════════════════════════════════
+             HELP PANEL (slide-in from right)
+             ════════════════════════════════════════════════════════ -->
+        <!-- Backdrop overlay -->
+        <Border IsVisible="{Binding IsHelpPanelOpen}"
+                Background="#80000000"
+                x:Name="HelpBackdrop"/>
 
-    </Grid>
+        <!-- Panel -->
+        <Border x:Name="HelpPanel"
+                IsVisible="{Binding IsHelpPanelOpen}"
+                HorizontalAlignment="Right" VerticalAlignment="Stretch"
+                Width="420"
+                Background="#171D24"
+                BorderBrush="#2A3441" BorderThickness="1,0,0,0"
+                Padding="0">
+
+            <Grid RowDefinitions="Auto,Auto,*">
+                <!-- Header -->
+                <Border Grid.Row="0" Padding="24,20,24,16">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Grid.Column="0" Spacing="4">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <TextBlock Text="📖" FontSize="20"/>
+                                <TextBlock Text="Usage Guide" FontSize="20" FontWeight="Bold" Foreground="#E8EDF3"/>
+                            </StackPanel>
+                            <TextBlock Text="How to use JJ RepoPack" FontSize="12" Foreground="#5A6B7C"/>
+                        </StackPanel>
+                        <Button Grid.Column="1" Command="{Binding ToggleHelpPanelCommand}"
+                                Background="Transparent" BorderThickness="0" Padding="8"
+                                VerticalAlignment="Top" ToolTip.Tip="Close help panel">
+                            <TextBlock Text="✕" FontSize="18" Foreground="#8899AA" FontWeight="Bold"/>
+                        </Button>
+                    </Grid>
+                </Border>
+                <Border Grid.Row="1" Height="1" Background="#2A3441"/>
+
+                <!-- Content -->
+                <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" Padding="24,16,24,24">
+                    <StackPanel Spacing="24">
+
+                        <!-- Step 1 -->
+                        <StackPanel Spacing="8">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <Border Width="28" Height="28" CornerRadius="14" Background="#2DD4BF"
+                                        HorizontalAlignment="Left">
+                                    <TextBlock Text="1" FontSize="14" FontWeight="Bold" Foreground="#0F1419"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <TextBlock Text="Select Repository" FontSize="15" FontWeight="Bold"
+                                           Foreground="#E8EDF3" VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <TextBlock TextWrapping="Wrap" Foreground="#8899AA" FontSize="13" Margin="38,0,0,0"
+                                       Text="Click the 📁 Browse button or paste a directory path into the text field. This should be the root folder of your project repository."/>
+                        </StackPanel>
+
+                        <!-- Step 2 -->
+                        <StackPanel Spacing="8">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <Border Width="28" Height="28" CornerRadius="14" Background="#2DD4BF"
+                                        HorizontalAlignment="Left">
+                                    <TextBlock Text="2" FontSize="14" FontWeight="Bold" Foreground="#0F1419"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <TextBlock Text="Scan &amp; Inspect" FontSize="15" FontWeight="Bold"
+                                           Foreground="#E8EDF3" VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <TextBlock TextWrapping="Wrap" Foreground="#8899AA" FontSize="13" Margin="38,0,0,0"
+                                       Text="Click 🔍 Scan to analyze the codebase. The left panel shows detected frameworks and statistics. The File Manifest tab shows every included file with its role, importance score, and token estimate."/>
+                        </StackPanel>
+
+                        <!-- Step 3 -->
+                        <StackPanel Spacing="8">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <Border Width="28" Height="28" CornerRadius="14" Background="#2DD4BF"
+                                        HorizontalAlignment="Left">
+                                    <TextBlock Text="3" FontSize="14" FontWeight="Bold" Foreground="#0F1419"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <TextBlock Text="Choose Export Mode" FontSize="15" FontWeight="Bold"
+                                           Foreground="#E8EDF3" VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <TextBlock TextWrapping="Wrap" Foreground="#8899AA" FontSize="13" Margin="38,0,0,0"
+                                       Text="Select a Mode from the bottom toolbar to tailor the export for your needs. Set a Token Budget to control how much context is included."/>
+                            <Border Background="#141A21" CornerRadius="8" Padding="14,10" Margin="38,4,0,0"
+                                    BorderBrush="#2A3441" BorderThickness="1">
+                                <StackPanel Spacing="6">
+                                    <TextBlock Text="Available Modes:" FontWeight="Bold" Foreground="#FBBF24" FontSize="12"/>
+                                    <TextBlock TextWrapping="Wrap" Foreground="#5A6B7C" FontSize="11.5"
+                                               Text="• current_repo_state — Full codebase overview&#x0a;• ai_context — Prioritized files for AI chats&#x0a;• bug_report — Debug-focused context&#x0a;• architecture_review — System design overview&#x0a;• api_documentation — Routes &amp; endpoints&#x0a;• onboarding_guide — New developer guide&#x0a;• security_audit — Auth &amp; secrets focus&#x0a;• refactor_planning — Dependency analysis&#x0a;• test_generation — Test patterns &amp; services&#x0a;• migration_plan — Legacy upgrade paths&#x0a;• performance_optimization — Bottleneck analysis"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- Step 4 -->
+                        <StackPanel Spacing="8">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <Border Width="28" Height="28" CornerRadius="14" Background="#2DD4BF"
+                                        HorizontalAlignment="Left">
+                                    <TextBlock Text="4" FontSize="14" FontWeight="Bold" Foreground="#0F1419"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <TextBlock Text="Export or Copy" FontSize="15" FontWeight="Bold"
+                                           Foreground="#E8EDF3" VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <TextBlock TextWrapping="Wrap" Foreground="#8899AA" FontSize="13" Margin="38,0,0,0"
+                                       Text="Click 💾 Export to save the context pack as a Markdown file in your repo. Or click 📋 Copy to copy the preview text directly to your clipboard for pasting into ChatGPT, Claude, Gemini, or Ollama."/>
+                        </StackPanel>
+
+                        <!-- Tips Section -->
+                        <Border Height="1" Background="#2A3441" Margin="0,4,0,4"/>
+                        <StackPanel Spacing="8">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <TextBlock Text="💡" FontSize="16"/>
+                                <TextBlock Text="Tips &amp; Shortcuts" FontSize="15" FontWeight="Bold" Foreground="#E8EDF3"/>
+                            </StackPanel>
+                            <StackPanel Spacing="6" Margin="0,4,0,0">
+                                <TextBlock TextWrapping="Wrap" Foreground="#8899AA" FontSize="12.5"
+                                           Text="• Files are ranked by importance — READMEs and entry points come first"/>
+                                <TextBlock TextWrapping="Wrap" Foreground="#8899AA" FontSize="12.5"
+                                           Text="• The AI Context Preview tab updates live when you change mode or budget"/>
+                                <TextBlock TextWrapping="Wrap" Foreground="#8899AA" FontSize="12.5"
+                                           Text="• Sensitive files (API keys, tokens) are automatically excluded"/>
+                                <TextBlock TextWrapping="Wrap" Foreground="#8899AA" FontSize="12.5"
+                                           Text="• Use .jjignore in your repo root to customize which files are excluded"/>
+                                <TextBlock TextWrapping="Wrap" Foreground="#8899AA" FontSize="12.5"
+                                           Text="• Use .jjpack.json to set default export mode and budget"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </Border>
+
+    </Panel>
 </Window>

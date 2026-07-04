@@ -11,6 +11,8 @@ public static class CliOptions
 {
     public static readonly Option<string> ModeOpt = new("--mode", () => "current-state", "Export mode (current-state, ai-context, bug-report, etc.)");
     public static readonly Option<string> BudgetOpt = new("--budget", () => "unlimited", "Token budget limit (e.g. 8k, 32k, 128k, 300k, unlimited)");
+    public static readonly Option<string> FormatOpt = new("--format", () => "single-md", "Export format (single-md or obsidian)");
+    public static readonly Option<string?> OutputDirOpt = new("--output-dir", "Output directory for multi-file graph exports (default: ./obsidian_vault)");
     public static readonly Option<bool> NoJjignoreOpt = new("--no-jjignore", "Ignore .jjignore file rules");
     public static readonly Option<bool> NoGitignoreOpt = new("--no-gitignore", "Ignore .gitignore file rules");
     public static readonly Option<bool> AllowSecretsOpt = new("--allow-secrets", "Explicitly allow exporting sensitive files and secrets");
@@ -27,6 +29,8 @@ public static class CliOptions
     {
         cmd.AddOption(ModeOpt);
         cmd.AddOption(BudgetOpt);
+        cmd.AddOption(FormatOpt);
+        cmd.AddOption(OutputDirOpt);
         if (outputOpt != null) cmd.AddOption(outputOpt);
         if (includeExtOpt != null) cmd.AddOption(includeExtOpt);
         cmd.AddOption(NoJjignoreOpt);
@@ -64,6 +68,12 @@ public static class CliOptions
         {
             exportOpts.TokenBudget = budget;
         }
+
+        var format = ctx.ParseResult.GetValueForOption(FormatOpt);
+        if (!string.IsNullOrEmpty(format)) exportOpts.Format = format;
+
+        var outDir = ctx.ParseResult.GetValueForOption(OutputDirOpt);
+        if (!string.IsNullOrEmpty(outDir)) exportOpts.OutputDir = outDir;
 
         if (ctx.ParseResult.GetValueForOption(NoJjignoreOpt)) scanOpts.RespectJjignore = false;
         if (ctx.ParseResult.GetValueForOption(NoGitignoreOpt)) scanOpts.RespectGitignore = false;

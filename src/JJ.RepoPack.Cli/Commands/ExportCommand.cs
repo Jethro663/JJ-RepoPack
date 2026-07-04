@@ -35,9 +35,33 @@ public static class ExportCommand
             exportOptions.OutputPath = output;
 
             var scanner = new RepositoryScanner(scanOptions);
-            var exporter = new MarkdownExporter(exportOptions);
             ProjectInfo info = null!;
 
+            var isObsidian = string.Equals(exportOptions.Format, "obsidian", StringComparison.OrdinalIgnoreCase) ||
+                             string.Equals(exportOptions.Format, "obsidian-graph", StringComparison.OrdinalIgnoreCase);
+
+            if (isObsidian)
+            {
+                var targetVault = Path.GetFullPath(exportOptions.OutputDir ?? Path.Combine(targetDir, "obsidian_vault"));
+                await AnsiConsole.Status()
+                    .Spinner(Spinner.Known.Dots)
+                    .StartAsync($"[yellow]Scanning repository and generating 3D Obsidian Mind Map ({exportOptions.TokenBudget})...[/]", async ctx =>
+                    {
+                        info = await scanner.ScanAsync();
+                        var graphExporter = new ObsidianGraphExporter();
+                        await graphExporter.ExportGraphAsync(info, targetVault, exportOptions);
+                    });
+
+                AnsiConsole.WriteLine();
+                AnsiConsole.MarkupLine($"[bold green]✔ 3D Obsidian Mind Map Export Successful![/]");
+                AnsiConsole.MarkupLine($"[grey]Knowledge Vault Directory:[/] [bold cyan]{targetVault}[/]");
+                AnsiConsole.MarkupLine($"[grey]Mode:[/] {exportOptions.ExportMode} | [grey]Budget:[/] {exportOptions.TokenBudget}");
+                AnsiConsole.MarkupLine($"[grey]Total Files Scanned:[/] {info.TotalFiles} | [grey]Estimated Tokens:[/] ~{info.EstimatedTokens:N0}");
+                AnsiConsole.WriteLine();
+                return;
+            }
+
+            var exporter = new MarkdownExporter(exportOptions);
             await AnsiConsole.Status()
                 .Spinner(Spinner.Known.Dots)
                 .StartAsync($"[yellow]Scanning repository and generating markdown pack ({exportOptions.TokenBudget})...[/]", async ctx =>

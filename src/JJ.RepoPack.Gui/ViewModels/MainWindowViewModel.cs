@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -55,6 +56,9 @@ public partial class MainWindowViewModel : ViewModelBase
     private string _selectedBudget = "128k";
 
     [ObservableProperty]
+    private bool _isMindMapExportEnabled;
+
+    [ObservableProperty]
     private List<string> _availableBudgets = new()
     {
         "unlimited",
@@ -94,6 +98,32 @@ public partial class MainWindowViewModel : ViewModelBase
     [ObservableProperty]
     private string _previewText = "Scan a repository to generate AI context preview...";
 
+    // ── Help Panel ──
+    [ObservableProperty]
+    private bool _isHelpPanelOpen;
+
+    // ── Progress Bar ──
+    [ObservableProperty]
+    private double _scanProgress;
+
+    [ObservableProperty]
+    private string _scanProgressText = "";
+
+    [ObservableProperty]
+    private bool _isProgressVisible;
+
+    // ── Toast Notification ──
+    [ObservableProperty]
+    private string _toastMessage = "";
+
+    [ObservableProperty]
+    private string _toastType = "success"; // "success" or "error"
+
+    [ObservableProperty]
+    private bool _isToastVisible;
+
+    private CancellationTokenSource? _toastDismissTimer;
+
     private ProjectInfo? _lastScanInfo;
     private RepoPackConfig? _lastConfig;
 
@@ -107,21 +137,61 @@ public partial class MainWindowViewModel : ViewModelBase
     partial void OnOnlyChangedFilesChanged(bool value) => UpdatePreview();
 
     [RelayCommand]
+    public void ToggleHelpPanel()
+    {
+        IsHelpPanelOpen = !IsHelpPanelOpen;
+    }
+
+    public async void ShowToast(string message, string type = "success")
+    {
+        // Cancel any existing dismiss timer
+        _toastDismissTimer?.Cancel();
+        _toastDismissTimer?.Dispose();
+
+        ToastMessage = message;
+        ToastType = type;
+        IsToastVisible = true;
+
+        _toastDismissTimer = new CancellationTokenSource();
+        try
+        {
+            await Task.Delay(3500, _toastDismissTimer.Token);
+            IsToastVisible = false;
+        }
+        catch (TaskCanceledException)
+        {
+            // Timer was cancelled (new toast replaced it), ignore
+        }
+    }
+
+    [RelayCommand]
+    public void DismissToast()
+    {
+        _toastDismissTimer?.Cancel();
+        IsToastVisible = false;
+    }
+
+    [RelayCommand]
     public async Task ScanAsync()
     {
         if (string.IsNullOrWhiteSpace(RepositoryPath) || !Directory.Exists(RepositoryPath))
         {
-            StatusMessage = "Error: Invalid directory path.";
+            ShowToast("Invalid directory path.", "error");
             return;
         }
 
         IsBusy = true;
+        IsProgressVisible = true;
+        ScanProgress = 0;
+        ScanProgressText = "Initializing scan...";
         StatusMessage = "Scanning repository codebase and analyzing stack...";
         ScannedFiles.Clear();
         DetectedTechnologies.Clear();
 
         try
         {
+            ScanProgress = 10;
+            ScanProgressText = "Loading configuration...";
             _lastConfig = await ConfigLoader.LoadFromDirectoryAsync(RepositoryPath);
             var options = ConfigLoader.CreateScanOptions(_lastConfig, RepositoryPath);
 
@@ -162,8 +232,14 @@ public partial class MainWindowViewModel : ViewModelBase
                     options.FullFilePaths.Add(f.Trim().Replace('\\', '/'));
             }
 
+            ScanProgress = 30;
+            ScanProgressText = "Scanning files & analyzing stack...";
+
             var scanner = new RepositoryScanner(options);
             _lastScanInfo = await scanner.ScanAsync();
+
+            ScanProgress = 70;
+            ScanProgressText = "Processing results...";
 
             TotalFiles = _lastScanInfo.TotalFiles;
             TotalTokens = _lastScanInfo.EstimatedTokens;
@@ -179,16 +255,24 @@ public partial class MainWindowViewModel : ViewModelBase
                 ScannedFiles.Add(file);
             }
 
+            ScanProgress = 100;
+            ScanProgressText = "Complete!";
+
             StatusMessage = $"Scan complete! Found {TotalFiles} files (~{TotalTokens:N0} tokens).";
+            ShowToast($"Scan complete — {TotalFiles} files, ~{TotalTokens:N0} tokens", "success");
             UpdatePreview();
         }
         catch (Exception ex)
         {
             StatusMessage = $"Scan failed: {ex.Message}";
+            ShowToast($"Scan failed: {ex.Message}", "error");
         }
         finally
         {
             IsBusy = false;
+            // Keep progress visible briefly after completion for visual feedback
+            await Task.Delay(800);
+            IsProgressVisible = false;
         }
     }
 
@@ -202,10 +286,16 @@ public partial class MainWindowViewModel : ViewModelBase
         }
 
         IsBusy = true;
+        IsProgressVisible = true;
+        ScanProgress = 0;
+        ScanProgressText = "Preparing export...";
         StatusMessage = $"Generating export ({SelectedMode}, {SelectedBudget})...";
 
         try
         {
+            ScanProgress = 20;
+            ScanProgressText = "Building context pack...";
+
             var exportOpts = _lastConfig != null ? ConfigLoader.CreateExportOptions(_lastConfig) : new ExportOptions();
             exportOpts.ExportMode = SelectedMode;
             exportOpts.TokenBudget = SelectedBudget;
@@ -217,19 +307,45 @@ public partial class MainWindowViewModel : ViewModelBase
                 exportOpts.ChangedSinceRef = ChangedSinceRef;
             }
 
-            var exporter = new MarkdownExporter(exportOpts);
-            await exporter.ExportToFileAsync(_lastScanInfo);
+            ScanProgress = 50;
+            ScanProgressText = "Writing export file...";
 
-            StatusMessage = $"✔ Exported successfully to: {exportOpts.OutputPath}";
+            if (IsMindMapExportEnabled)
+            {
+                exportOpts.Format = "obsidian";
+                var vaultPath = Path.Combine(RepositoryPath, $"JJ_EXPORT_VAULT_{SelectedMode.ToUpperInvariant()}");
+                exportOpts.OutputDir = vaultPath;
+                var graphExporter = new ObsidianGraphExporter();
+                await graphExporter.ExportGraphAsync(_lastScanInfo, vaultPath, exportOpts);
+
+                ScanProgress = 100;
+                ScanProgressText = "3D Mind Map Export complete!";
+                StatusMessage = $"✔ 🧠 3D Mind Map Exported to: {vaultPath}";
+                ShowToast($"Mind Map Exported to {Path.GetFileName(vaultPath)}", "success");
+            }
+            else
+            {
+                var exporter = new MarkdownExporter(exportOpts);
+                await exporter.ExportToFileAsync(_lastScanInfo);
+
+                ScanProgress = 100;
+                ScanProgressText = "Export complete!";
+                StatusMessage = $"✔ Exported to: {exportOpts.OutputPath}";
+                ShowToast($"Exported to {Path.GetFileName(exportOpts.OutputPath)}", "success");
+            }
+
             UpdatePreview();
         }
         catch (Exception ex)
         {
             StatusMessage = $"Export failed: {ex.Message}";
+            ShowToast($"Export failed: {ex.Message}", "error");
         }
         finally
         {
             IsBusy = false;
+            await Task.Delay(800);
+            IsProgressVisible = false;
         }
     }
 

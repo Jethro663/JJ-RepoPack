@@ -2,14 +2,128 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="JJ.RepoPack.Gui.App"
              xmlns:local="using:JJ.RepoPack.Gui"
-             RequestedThemeVariant="Default">
-             <!-- "Default" ThemeVariant follows system theme variant. "Dark" or "Light" are other available options. -->
+             RequestedThemeVariant="Dark">
 
     <Application.DataTemplates>
         <local:ViewLocator/>
     </Application.DataTemplates>
-  
+
     <Application.Styles>
         <FluentTheme />
+
+        <!-- ══════════════════════════════════════════════════════════════
+             GLOBAL CONTROL STYLE OVERRIDES — Midnight SaaS Theme
+             ══════════════════════════════════════════════════════════════ -->
+
+        <!-- Button: rounded, smooth hover transitions -->
+        <Style Selector="Button">
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BorderBrush" Value="#2A3441"/>
+            <Setter Property="Padding" Value="14,8"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Style Selector="^:pointerover">
+                <Setter Property="BorderBrush" Value="#3D4F61"/>
+                <Setter Property="Opacity" Value="0.92"/>
+            </Style>
+            <Style Selector="^:pressed">
+                <Setter Property="Opacity" Value="0.8"/>
+                <Setter Property="RenderTransform" Value="scale(0.98)"/>
+            </Style>
+        </Style>
+
+        <!-- TextBox: dark input, teal focus ring -->
+        <Style Selector="TextBox">
+            <Setter Property="Background" Value="#141A21"/>
+            <Setter Property="Foreground" Value="#E8EDF3"/>
+            <Setter Property="BorderBrush" Value="#2A3441"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="10,8"/>
+            <Style Selector="^:focus">
+                <Setter Property="BorderBrush" Value="#2DD4BF"/>
+            </Style>
+            <Style Selector="^:pointerover">
+                <Setter Property="BorderBrush" Value="#3D4F61"/>
+            </Style>
+        </Style>
+
+        <!-- ComboBox: dark styling, teal accent -->
+        <Style Selector="ComboBox">
+            <Setter Property="Background" Value="#141A21"/>
+            <Setter Property="Foreground" Value="#E8EDF3"/>
+            <Setter Property="BorderBrush" Value="#2A3441"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="10,6"/>
+            <Style Selector="^:focus">
+                <Setter Property="BorderBrush" Value="#2DD4BF"/>
+            </Style>
+            <Style Selector="^:pointerover">
+                <Setter Property="BorderBrush" Value="#3D4F61"/>
+            </Style>
+        </Style>
+
+        <!-- TabItem: underline-style active indicator -->
+        <Style Selector="TabItem">
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Foreground" Value="#8899AA"/>
+            <Setter Property="Padding" Value="16,10"/>
+            <Setter Property="Margin" Value="0,0,4,0"/>
+            <Style Selector="^:selected">
+                <Setter Property="Foreground" Value="#2DD4BF"/>
+            </Style>
+            <Style Selector="^:pointerover">
+                <Setter Property="Foreground" Value="#E8EDF3"/>
+            </Style>
+        </Style>
+
+        <!-- ListBoxItem: transparent bg, subtle hover highlight -->
+        <Style Selector="ListBoxItem">
+            <Setter Property="Padding" Value="8,6"/>
+            <Setter Property="Margin" Value="0,1"/>
+            <Setter Property="CornerRadius" Value="6"/>
+            <Style Selector="^:pointerover">
+                <Setter Property="Background" Value="#1E2630"/>
+            </Style>
+            <Style Selector="^:selected">
+                <Setter Property="Background" Value="#1A3A3A"/>
+            </Style>
+        </Style>
+
+        <!-- ToolTip: dark with teal left border -->
+        <Style Selector="ToolTip">
+            <Setter Property="Background" Value="#1E2630"/>
+            <Setter Property="Foreground" Value="#E8EDF3"/>
+            <Setter Property="BorderBrush" Value="#2DD4BF"/>
+            <Setter Property="BorderThickness" Value="2,0,0,0"/>
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="Padding" Value="12,8"/>
+            <Setter Property="FontSize" Value="12"/>
+        </Style>
+
     </Application.Styles>
+
+    <Application.Resources>
+        <!-- ══════════════════════════════════════════════════════════════
+             DESIGN TOKENS — Midnight SaaS Color Palette
+             ══════════════════════════════════════════════════════════════ -->
+        <SolidColorBrush x:Key="BgBase" Color="#0F1419"/>
+        <SolidColorBrush x:Key="BgSurface" Color="#171D24"/>
+        <SolidColorBrush x:Key="BgElevated" Color="#1E2630"/>
+        <SolidColorBrush x:Key="BgInput" Color="#141A21"/>
+        <SolidColorBrush x:Key="Border" Color="#2A3441"/>
+        <SolidColorBrush x:Key="BorderHover" Color="#3D4F61"/>
+        <SolidColorBrush x:Key="TextPrimary" Color="#E8EDF3"/>
+        <SolidColorBrush x:Key="TextSecondary" Color="#8899AA"/>
+        <SolidColorBrush x:Key="TextMuted" Color="#5A6B7C"/>
+        <SolidColorBrush x:Key="AccentTeal" Color="#2DD4BF"/>
+        <SolidColorBrush x:Key="AccentTealDim" Color="#1A8A7A"/>
+        <SolidColorBrush x:Key="AccentCoral" Color="#FB7185"/>
+        <SolidColorBrush x:Key="AccentAmber" Color="#FBBF24"/>
+        <SolidColorBrush x:Key="AccentMint" Color="#34D399"/>
+        <SolidColorBrush x:Key="AccentSlate" Color="#64748B"/>
+    </Application.Resources>
 </Application>
